@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailMate AI | Indian Railways Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #174ea6;
+            --primary-dark: #123c69;
+            --background: #f3f6fb;
+            --surface: #ffffff;
+            --text: #182230;
+            --muted: #667085;
+            --border: #e4e7ec;
+            --bot-message: #edf3fc;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 17px 24px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            background: white;
+            color: var(--primary-dark);
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        header h1 {
+            font-size: 21px;
+            margin: 0 0 5px;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 13px;
+            color: #d9e7ff;
+        }
+
+        .status {
+            margin-left: auto;
+            font-size: 12px;
+            color: #d9e7ff;
+        }
+
+        .app {
+            max-width: 900px;
+            height: calc(100vh - 80px);
+            min-height: 480px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .chat {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(16, 24, 40, 0.06);
+        }
+
+        .welcome {
+            padding: 24px 22px 14px;
+        }
+
+        .welcome h2 {
+            margin: 0 0 8px;
+            font-size: 23px;
+        }
+
+        .welcome p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .suggestions {
+            padding: 0 22px 16px;
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion {
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 9px 12px;
+            color: var(--primary-dark);
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .suggestion:hover {
+            background: #edf3fc;
+        }
+
+        #messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 18px 22px;
+            border-top: 1px solid var(--border);
+            scroll-behavior: smooth;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 18px;
+        }
+
+        .message-row.user-row {
+            justify-content: flex-end;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 13px 16px;
+            border-radius: 15px;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot-message {
+            background: var(--bot-message);
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-message {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .input-area {
+            border-top: 1px solid var(--border);
+            padding: 15px 18px 10px;
+            background: white;
+        }
+
+        form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #question {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #d0d5dd;
+            border-radius: 12px;
+            padding: 14px 15px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        #question:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(23, 78, 166, 0.1);
+        }
+
+        #sendButton {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        #sendButton:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            margin: 10px 0 0;
+        }
+
+        .typing {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 14px;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .app {
+                height: calc(100vh - 75px);
+                min-height: 400px;
+                margin: 10px auto;
+                padding: 0 8px;
+            }
+
+            .chat {
+                border-radius: 12px;
+            }
+
+            .welcome {
+                padding: 19px 15px 12px;
+            }
+
+            .welcome h2 {
+                font-size: 20px;
+            }
+
+            .suggestions {
+                padding: 0 15px 13px;
+            }
+
+            #messages {
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 94%;
+            }
+
+            .input-area {
+                padding: 10px;
+            }
+
+            #question {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            #sendButton {
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🚆</div>
+
+    <div>
+        <h1>RailMate AI</h1>
+        <p>Your Indian Railways travel assistant</p>
+    </div>
+
+    <div class="status">AI Assistant</div>
+</header>
+
+<main class="app">
+    <section class="chat">
+
+        <div class="welcome">
+            <h2>How can I help you today?</h2>
+            <p>
+                Ask me about trains, live running status, coach layouts,
+                and railway routes in your own words.
+            </p>
+        </div>
+
+        <div class="suggestions">
+            <button class="suggestion" type="button"
+                    data-question="Where is train 11058 right now?">
+                🚉 Live train status
+            </button>
+
+            <button class="suggestion" type="button"
+                    data-question="Tell me the details of train 12952">
+                🚆 Train details
+            </button>
+
+            <button class="suggestion" type="button"
+                    data-question="Show me the coach layout of train 11058">
+                🪑 Coach layout
+            </button>
+
+            <button class="suggestion" type="button"
+                    data-question="Which trains run between Bhopal and Indore?">
+                🗺️ Find trains
+            </button>
+        </div>
+
+        <div id="messages" aria-live="polite">
+            <div class="message-row">
+                <div class="message bot-message">
+                    Hello! 👋 I'm RailMate AI.
+
+                    You can ask a railway question naturally, just as you
+                    would ask a person. For example, ask where a train is,
+                    request its details, or look for trains between stations.
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <form id="chatForm">
+                <input
+                        id="question"
+                        type="text"
+                        placeholder="Message RailMate AI..."
+                        aria-label="Ask RailMate AI a question"
+                        autocomplete="off"
+                        required
+                >
+
+                <button id="sendButton" type="submit">Send ➤</button>
+            </form>
+
+            <p class="disclaimer">
+                Verify important travel information with official railway sources.
+            </p>
+        </div>
+
+    </section>
+</main>
+
+<script>
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("question");
+    const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("sendButton");
+
+    // Keep the messages in this browser session for follow-up context later.
+    const conversation = [];
+
+    function addMessage(text, type) {
+        const row = document.createElement("div");
+        row.className = "message-row " +
+            (type === "user" ? "user-row" : "");
+
+        const bubble = document.createElement("div");
+        bubble.className = "message " +
+            (type === "user" ? "user-message" : "bot-message");
+
+        // textContent prevents returned text from being interpreted as HTML.
+        bubble.textContent = text;
+
+        row.appendChild(bubble);
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+
+        return bubble;
+    }
+
+    async function sendQuestion(question) {
+        question = question.trim();
+
+        if (!question || sendButton.disabled) {
+            return;
+        }
+
+        addMessage(question, "user");
+        conversation.push({
+            role: "user",
+            content: question
+        });
+
+        input.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "Thinking...";
+
+        const loading = addMessage("Checking railway information...", "bot");
+        loading.classList.add("typing");
+
+        try {
+            const params = new URLSearchParams({
+                question: question,
+                history: JSON.stringify(conversation.slice(0, -1))
+            });
+
+            // This calls the current backend. The backend must be updated
+            // to accept questions without a mandatory trainNumber.
+            const response = await fetch("/api/chat?" + params.toString());
+
+            const answer = await response.text();
+
+            if (!response.ok) {
+                throw new Error(answer || "Request failed with status " +
+                    response.status);
+            }
+
+            loading.classList.remove("typing");
+            loading.textContent = answer;
+
+            conversation.push({
+                role: "assistant",
+                content: answer
+            });
+        } catch (error) {
+            loading.classList.remove("typing");
+            loading.textContent =
+                "I couldn't process that request yet. " +
+                "The chat interface is working, but the backend may still " +
+                "require a train number. Please try again after the backend " +
+                "is updated.";
+
+            console.error("RailMate request failed:", error);
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send ➤";
+            input.focus();
+        }
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendQuestion(input.value);
+    });
+
+    document.querySelectorAll(".suggestion").forEach(function (button) {
+        button.addEventListener("click", function () {
+            input.value = button.dataset.question;
+            sendQuestion(input.value);
+        });
+    });
+</script>
+
+</body>
+</html>
