@@ -5,11 +5,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 @RestController
 public class ChatController {
 
     private final RailwayService railwayService;
     private final GeminiService geminiService;
+
+    private static final Pattern TRAIN_NUMBER_PATTERN =
+            Pattern.compile("\\b(\\d{5})\\b");
 
     public ChatController(RailwayService railwayService) {
         this.railwayService = railwayService;
@@ -31,7 +38,44 @@ public class ChatController {
                             ? "No previous conversation."
                             : history;
 
-            // Step 1: Understand the latest message using conversation context.
+            // FAST PATH: Recognize common live-status questions in Java.
+            String normalizedQuestion =
+                    question.toLowerCase(Locale.ROOT);
+
+            boolean asksLiveStatus =
+                    normalizedQuestion.contains("where is")
+                            || normalizedQuestion.contains("where's")
+                            || normalizedQuestion.contains("live status")
+                            || normalizedQuestion.contains("running status")
+                            || normalizedQuestion.contains("current location")
+                            || normalizedQuestion.contains("right now")
+                            || normalizedQuestion.contains("currently")
+                            || normalizedQuestion.contains("running late")
+                            || normalizedQuestion.contains("next station")
+                            || normalizedQuestion.contains("delay")
+                            || normalizedQuestion.contains("abhi kahan")
+                            || normalizedQuestion.contains("kahan hai");
+
+            Matcher trainMatcher =
+                    TRAIN_NUMBER_PATTERN.matcher(question);
+
+            if (asksLiveStatus && trainMatcher.find()) {
+                int trainNumber =
+                        Integer.parseInt(trainMatcher.group(1));
+
+                System.out.println(
+                        "Fast path: LIVE_STATUS for train "
+                                + trainNumber
+                );
+
+                return railwayService.askLiveStatus(
+                        trainNumber,
+                        question
+                );
+            }
+
+            // FALLBACK: Gemini still understands other questions
+            // using the conversation history.
             ChatIntent intent = geminiService.understandQuestion(
                     question,
                     conversationHistory
@@ -41,8 +85,7 @@ public class ChatController {
                 return "I couldn't understand your request. Please try again.";
             }
 
-            // Step 2: Route to the appropriate railway API.
-            switch (intent.getIntent().trim().toUpperCase()) {
+            switch (intent.getIntent().trim().toUpperCase(Locale.ROOT)) {
 
                 case "LIVE_STATUS":
                     if (intent.getTrainNumber() == null) {
@@ -71,10 +114,13 @@ public class ChatController {
                 case "COACH_POSITION":
                     if (intent.getStationCode() == null
                             || intent.getStationCode().isBlank()) {
+
                         if (intent.getStationName() != null
                                 && !intent.getStationName().isBlank()) {
-                            return "I identified the station as " + intent.getStationName()
-                                    + ", but I need its verified station code to check the coach position.";
+                            return "I identified the station as "
+                                    + intent.getStationName()
+                                    + ", but I need its verified station code "
+                                    + "to check the coach position.";
                         }
 
                         return "At which station do you want to check the coach position?";
