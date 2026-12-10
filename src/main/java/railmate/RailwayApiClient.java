@@ -2,9 +2,11 @@
 package railmate;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 
 public class RailwayApiClient {
 
@@ -18,7 +20,7 @@ public class RailwayApiClient {
         this.client = HttpClient.newHttpClient();
     }
 
-    // 1. Get train details and route information
+    // 1. Get train details
     public String getTrainData(int trainNumber) throws Exception {
         String url = baseUrl + "/trains/" + trainNumber;
         return sendGetRequest(url);
@@ -36,27 +38,47 @@ public class RailwayApiClient {
         return sendGetRequest(url);
     }
 
-    // 4. Get coach position at a station
+    // 4. Get coach position
     public String getCoachPosition(
             int trainNumber,
             String stationCode
     ) throws Exception {
+
         String url = baseUrl + "/trains/" + trainNumber
                 + "/coaches/" + stationCode;
+
         return sendGetRequest(url);
     }
 
-    // 5. Get trains between two stations
+    // 5. Search stations by name or code
+    public String searchStations(String stationName) throws Exception {
+
+        String encodedName = URLEncoder.encode(
+                stationName,
+                StandardCharsets.UTF_8
+        );
+
+        String url = baseUrl
+                + "/lookup/search/stations?q="
+                + encodedName
+                + "&limit=10&lang=en";
+
+        return sendGetRequest(url);
+    }
+
+    // 6. Get trains between two stations
     public String getTrainsBetweenStations(
             String fromStation,
             String toStation
     ) throws Exception {
+
         String url = baseUrl + "/trains/between/"
                 + fromStation + "/" + toStation;
+
         return sendGetRequest(url);
     }
 
-    // Shared method for making API requests
+    // Shared API request method
     private String sendGetRequest(String url) throws Exception {
 
         System.out.println("Calling API:");

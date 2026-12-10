@@ -163,7 +163,13 @@ public class ChatController {
                             + "Please try rephrasing your question.";
             }
 
+        } catch (RailwayService.StationResolutionException e) {
+
+            System.out.println("Station resolution: " + e.getMessage());
+            return e.getMessage();
+
         } catch (Exception e) {
+
             e.printStackTrace();
             return "I couldn't process your request right now. Please try again.";
         }
